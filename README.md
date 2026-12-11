@@ -2,116 +2,84 @@
 
 Desenvolvido por **baieu666**.
 
-Esta versão registra a base atual do projeto antes da separação em módulos. O código principal está em `bot.py`.
+Bot em Python para comunidades no Discord. O VG recebe novos membros, ajuda a equipe a moderar canais e traz ferramentas para mesas de RPG, de rolagens com modificadores à criação de personagens e missões.
 
-## Recursos presentes no código
+**Em desenvolvimento** · Python 3.10+ · discord.py · SQLite
 
-O bot tem **39 comandos personalizados**, além da ajuda padrão da biblioteca:
+## Usar no Discord
 
-| Grupo | Comandos |
+Com o bot online, envie `!ajuda` em um canal de texto e selecione uma categoria no menu. Os 39 comandos personalizados usam o prefixo `!`.
+
+| Experimente | O que acontece |
 | --- | --- |
-| Normais | `ping`, `oi`, `eco`, `avatar`, `perfil`, `info` |
-| Utilitários | `ajuda`, `servidor`, `lembrar`, `anunciar`, `hora`, `denunciar` |
-| Moderação | `limpar`, `slowmode`, `trancar`, `destrancar`, `timeout` |
-| Diversão | `sortear`, `enquete`, `jokenpo`, `bola8`, `dado`, `escolher`, `calcular` |
-| RPG | `dadorpg`, `atributos`, `modificador`, `iniciativa`, `teste`, `dano`, `vantagem`, `desvantagem`, `cura`, `resistencia`, `npc`, `tesouro`, `missao`, `monstro`, `evento` |
+| `!perfil` | Mostra seu perfil no servidor. |
+| `!enquete Vamos jogar no sábado?` | Abre uma votação com reações de 👍 e 👎. |
+| `!dadorpg 2d6+3` | Rola dois dados de seis lados, soma três e mostra cada rolagem e o total. |
+| `!lembrar 15 Começar a sessão` | Menciona você no mesmo canal após 15 minutos. O bot precisa continuar em execução. |
 
-Também existem eventos de boas-vindas, cargo automático, saída de membros e logs. As falhas de envio são tratadas separadamente para não interromper as outras ações.
+### Comandos por módulo
 
-### Correções incorporadas
+| Módulo | Comandos |
+| --- | --- |
+| Gerais | `!ping`, `!oi`, `!eco`, `!info`, `!avatar`, `!perfil`, `!servidor` |
+| Utilitários | `!ajuda`, `!hora`, `!lembrar`, `!enquete` |
+| Moderação e denúncias | `!anunciar`, `!limpar`, `!slowmode`, `!timeout`, `!denunciar`, `!trancar`, `!destrancar` |
+| Diversão | `!jokenpo`, `!dado`, `!bola8`, `!escolher`, `!sortear`, `!calcular` |
+| RPG | `!dadorpg`, `!atributos`, `!modificador`, `!dano`, `!vantagem`, `!desvantagem`, `!cura`, `!resistencia`, `!npc`, `!tesouro`, `!missao`, `!monstro`, `!evento`, `!iniciativa`, `!teste` |
 
-- Intents de membros e conteúdo de mensagens configuradas antes de criar o bot.
-- Verificações de permissão e hierarquia no timeout.
-- Permissão original de envio salva em SQLite ao trancar um canal e restaurada ao destrancar.
-- Tratamento geral de erros com mensagens de uso e detalhes técnicos no terminal.
-- Menções a `@everyone`, `@here` e cargos bloqueadas por padrão nas mensagens do bot; menções individuais continuam permitidas.
-- Intervalos de uso para enquetes, denúncias e sorteios.
-- Decoradores de comando e evento de saída duplicados removidos.
+Ao entrar um membro, o VG tenta enviar as boas-vindas e atribuir o cargo automático. O log registra o resultado de cada ação. Quando alguém sai, o bot envia o aviso ao canal de saída e registra o evento.
 
-## Executar no Windows
+**Denúncias:** `!denunciar @membro motivo` encaminha os dados ao canal de logs. A mensagem original, incluindo o motivo, permanece visível para quem tem acesso ao canal onde o comando foi usado.
 
-Requer Python **3.10 ou superior** e Git. SQLite faz parte do Python.
+## Instalar no Windows
+
+Você precisa de Git, Python 3.10 ou superior e uma aplicação com bot no Discord. No PowerShell, clone o projeto e instale as dependências:
 
 ```powershell
-git clone https://github.com/baieu666/VG-Discord-Bot.git
-cd VG-Discord-Bot
+git clone https://github.com/baieu666/VGD-Discord-Bot.git
+cd VGD-Discord-Bot
 py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Na pasta do projeto, crie um arquivo `.env` com:
+Crie um arquivo `.env` na raiz do repositório e coloque nele o token da aplicação. Guarde o token apenas no ambiente em que o bot vai rodar.
 
 ```dotenv
 DISCORD_TOKEN=seu_token_aqui
 ```
 
-O arquivo `.env.example` serve como modelo. Ao migrar a instalação atual, copie o `.env` existente para esta pasta. Copie também o `bloqueios.sqlite3` existente para preservar os registros de canais trancados. O banco será criado automaticamente se ainda não existir.
+### Configurar o servidor
 
-Inicie o bot:
+1. No [Discord Developer Portal](https://discord.com/developers/applications), abra a aplicação. Em **Bot → Privileged Gateway Intents**, ative **Server Members Intent** e **Message Content Intent**.
+2. Adicione o bot ao servidor de teste. Nos canais usados por ele, permita ver o canal, enviar mensagens, ler o histórico, inserir links e adicionar reações. Para usar os recursos de moderação, confira também as permissões de gerenciar mensagens, canais e cargos e de moderar membros.
+3. Posicione o cargo do bot acima do cargo automático e dos membros que ele deverá moderar.
+4. Substitua os IDs abaixo pelos do seu servidor. A configuração atual é feita nos arquivos Python.
+
+| Arquivo | Configuração |
+| --- | --- |
+| [bot.py](bot.py) | `CANAL_BOAS_VINDAS_ID`, `CANAL_SAIDA_ID` e `CARGO_AUTOMATICO_ID` |
+| [config.py](config.py) | `LOGS_CHANNEL_ID`, usado nos eventos e nas denúncias |
+
+### Iniciar
 
 ```powershell
 .\.venv\Scripts\python.exe bot.py
 ```
 
-Pare com `Ctrl+C`. Para carregar alterações no código, salve e inicie novamente.
+Quando o terminal indicar que o bot se conectou, envie `!ping` e `!ajuda` no Discord. Use `Ctrl+C` no terminal para encerrar.
 
-### Configurar o Discord
+## Persistência e limites
 
-Em [Discord Developer Portal](https://discord.com/developers/applications), abra a aplicação do bot e ative **Server Members Intent** e **Message Content Intent** na seção **Bot → Privileged Gateway Intents**.
+- **Canais trancados.** O VG salva em `bloqueios.sqlite3` a permissão original de envio e a restaura ao destrancar o canal. Ao mudar de instalação, preserve esse arquivo na raiz do projeto.
+- **Lembretes.** Aceitam de 1 a 1.440 minutos e ficam em memória. Reiniciar o processo descarta os lembretes pendentes.
+- **Intervalos de uso.** Uma enquete a cada 30 segundos por canal, uma denúncia a cada 60 segundos por membro em cada servidor e um sorteio a cada 10 segundos por servidor. Os contadores reiniciam com o processo.
 
-Os IDs dos canais e do cargo automático estão no início de `bot.py`. Ajuste-os para o servidor em que o bot será usado. As mensagens dos eventos procuram os canais dentro do servidor do membro; os demais comandos ainda usam os IDs fixos da configuração atual.
+## Organização do código
 
-O bot precisa das permissões usadas por cada recurso, como enviar mensagens, adicionar reações, gerenciar mensagens, gerenciar cargos, gerenciar canais e moderar membros. Seu cargo deve estar acima do cargo automático e dos membros que ele vai moderar. Timeout não é aplicado ao dono do servidor nem a administradores.
+[bot.py](bot.py) inicia o cliente, carrega as extensões e trata eventos e erros gerais. Os comandos ficam em cinco módulos dentro de [cogs/](cogs/). Em [utils/](utils/) ficam a validação de texto e o acesso ao banco de bloqueios.
 
-## Intervalos de uso
+## Estado do projeto
 
-| Comando | Limite |
-| --- | --- |
-| `!enquete` | Uma a cada 30 segundos por canal, compartilhado entre todos |
-| `!denunciar` | Uma a cada 60 segundos por membro no servidor |
-| `!sortear` | Um a cada 10 segundos por servidor, compartilhado entre todos |
+Já houve relatos de testes manuais de timeout e de bloqueio e desbloqueio de canais. A próxima verificação é acompanhar a entrada e a saída de um membro em um servidor de teste e conferir a mensagem de boas-vindas, o cargo atribuído e os registros nos canais corretos.
 
-O bot informa o tempo de espera quando o intervalo ainda não terminou. Esses contadores são mantidos em memória e reiniciam quando o bot é reiniciado.
-
-## Validação e pendências
-
-- A sintaxe do arquivo foi validada e os corpos dos 39 comandos foram comparados com o código recebido.
-- O desenvolvedor relatou que a versão corrigida iniciou e funcionou no seu computador.
-- Timeout e bloqueio/desbloqueio tiveram testes manuais relatados durante o desenvolvimento.
-- Os testes manuais dos eventos de entrada e saída após a última correção ficaram pendentes.
-- Lembretes usam memória e são perdidos ao reiniciar o bot.
-- Denúncias ainda são comandos de texto: o motivo digitado fica visível no canal de origem. Um formulário privado está previsto para uma etapa futura.
-- Configuração por servidor, persistência de lembretes, slash commands e organização em módulos são próximas etapas.
-
-Testes rápidos disponíveis:
-
-```text
-!ajuda
-!lembrar
-!lembrar abc teste
-!enquete teste
-!sortear
-```
-
-Os dois comandos de lembrete acima verificam mensagens de erro e não criam lembretes. Repetir uma enquete no mesmo canal antes de 30 segundos deve mostrar o tempo de espera. Repetir um sorteio no mesmo servidor antes de 10 segundos deve fazer o mesmo.
-
-## Trabalhar com Git
-
-A versão funcionando fica registrada em `main`. Para começar a separação em módulos:
-
-```powershell
-git switch -c refactor/modulos
-```
-
-Depois de uma alteração revisada e testada, registre um commit. Exemplo:
-
-```powershell
-git status
-git add bot.py README.md
-git commit -m "Documenta a configuração do bot"
-git push -u origin refactor/modulos
-```
-
-Abra um pull request para comparar as mudanças antes de incorporá-las à `main`.
-
-O `.gitignore` exclui o token local, bancos, logs, ambientes virtuais e caches. O GitHub guarda o código e seu histórico; a execução do bot continua no computador ou no serviço de hospedagem configurado.
+As próximas melhorias previstas incluem configuração por servidor, formulário privado para denúncias, lembretes persistentes e comandos de barra. A versão continua em desenvolvimento até a validação das funcionalidades no Discord.
