@@ -1,6 +1,6 @@
 # VG Discord Bot
 
-Bot em Python para o servidor **Esgoto do Ratão**, desenvolvido por baieu666.
+Desenvolvido por **baieu666**.
 
 Esta versão registra a base atual do projeto antes da separação em módulos. O código principal está em `bot.py`.
 
